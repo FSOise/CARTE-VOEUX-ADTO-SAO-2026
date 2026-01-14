@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carte de vœux</title>
+  <link rel="stylesheet" href="style.css" /> </head> <body>
+
+  <div class="scene">
+    <div class="carte" id="carte" aria-label="Carte de vœux">
+
+      <!-- Bouton discret pour activer la voix -->
+      <button class="btn-son" id="btnSon" type="button" aria-label="Activer la voix">
+        Activer la voix
+      </button>
+
+      <!-- DOS (A5) : visible seulement à la fin -->
+      <div class="dos" id="dos" aria-hidden="true">
+        <img src="dos.jpg" alt="Dos de la carte (logo, adresse, mot)" />
+      </div>
+
+      <!-- INTERIEUR (A4 ouvert : 2 x A5) -->
+      <div class="interieur" id="interieur" aria-hidden="false">
+        <img class="page" src="interieur-g.jpg" alt="Intérieur gauche" />
+        <img class="page" src="interieur-d.jpg" alt="Intérieur droite" />
+      </div>
+
+      <!-- COUVERTURE (A5) : volet qui s'ouvre -->
+      <div class="couverture" id="couverture" aria-hidden="false">
+        <img src="couverture.jpg" alt="Couverture" />
+      </div>
+
+      <!-- Audio (MP3) -->
+      <audio id="voix" preload="auto">
+        <source src="voix-off.mp3" type="audio/mpeg">
+      </audio>
+
+    </div>
+  </div>
+
+  <script>
+    // ===== Réglages (en millisecondes) =====
+    const DELAI_AVANT_OUVERTURE = 3000;      // 3 secondes avant ouverture
+    const TEMPS_LECTURE_INTERIEUR = 49000;   // 49 secondes de lecture (tu peux changer)
+    const DUREE_ANIMATION = 900;             // doit correspondre au CSS (900ms)
+
+    const carte = document.getElementById("carte");
+    const dos = document.getElementById("dos");
+    const voix = document.getElementById("voix");
+    const btnSon = document.getElementById("btnSon");
+
+    let aDejaJoue = false;
+    let sonActive = false;
+
+    function ouvrir() {
+      carte.classList.add("open");
+
+      // Si le son a été activé par l'utilisateur, on lance la voix à l'ouverture
+      if (sonActive) {
+        try {
+          voix.currentTime = 0;
+          voix.play();
+        } catch (_) {}
+      }
+    }
+
+    function fermerSansRevoirCouverture() {
+      // Empêche le flash de la couverture pendant la fermeture
+      carte.classList.add("closing");
+      carte.classList.remove("open");
+    }
+
+    function montrerDos() {
+      // Affiche le dos et enlève l'état closing
+      carte.classList.add("show-back");
+      carte.classList.remove("closing");
+      dos.setAttribute("aria-hidden", "false");
+
+      // Option : arrêter la voix si elle joue encore
+      try { voix.pause(); } catch (_) {}
+    }
+
+    function sequenceAuto() {
+      if (aDejaJoue) return;
+      aDejaJoue = true;
+
+      // 1) ouverture
+      setTimeout(() => {
+        ouvrir();
+
+        // 2) lecture, puis fermeture
+        setTimeout(() => {
+          fermerSansRevoirCouverture();
+
+          // 3) une fois fermé, afficher le dos
+          setTimeout(() => {
+            montrerDos();
+          }, DUREE_ANIMATION);
+
+        }, TEMPS_LECTURE_INTERIEUR);
+
+      }, DELAI_AVANT_OUVERTURE);
+    }
+
+    // Ouverture auto au chargement
+    window.addEventListener("load", sequenceAuto);
+
+    // Si quelqu'un clique sur la carte, on lance (une seule fois)
+    carte.addEventListener("click", sequenceAuto);
+
+    // Activation de la voix (nécessite un clic utilisateur)
+    btnSon.addEventListener("click", (e) => {
+  e.stopPropagation();
+
+  sonActive = true;
+  btnSon.style.display = "none";
+
+  voix.currentTime = 0;
+  voix.volume = 1;
+
+  voix.play().then(() => {
+    // OK, la lecture est partie (c’est ça qui “débloque” l’audio)
+  }).catch((err) => {
+    console.error("Lecture audio impossible :", err);
+    alert("Le son est bloqué ou le fichier audio est introuvable. Vérifie que 'voix-off.mp3' est bien en ligne à la racine.");
+    btnSon.style.display = "block";
+    sonActive = false;
+  });
+
+  // Lance la séquence si elle n’a pas déjà démarré
+  sequenceAuto();
+});
+
+  </script>
+
+</body>
+</html>

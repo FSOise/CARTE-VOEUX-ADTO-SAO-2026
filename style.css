@@ -1,0 +1,176 @@
+/* =========================
+   VARIABLES GLOBALES
+   ========================= */
+:root {
+  --page: 520px;               /* largeur d'une page A5 à l'écran */
+  --anim: 900ms;               /* durée des animations */
+  --fond: #ffffff;
+  --dos-couverture: #f3f3f3;   /* couleur de l'envers de la couverture */
+}
+
+/* =========================
+   BASE
+   ========================= */
+body {
+  margin: 0;
+  background: var(--fond);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: sans-serif;
+}
+
+/* Perspective pour la 3D */
+.scene {
+  perspective: 1600px;
+}
+
+/* =========================
+   CARTE (CONTENEUR)
+   ========================= */
+.carte {
+  position: relative;
+  user-select: none;
+  cursor: default;
+
+  width: var(--page);                 /* carte fermée = A5 */
+  overflow: hidden;                   /* masque l'intérieur droit */
+  transition: width var(--anim) ease; /* ouverture / fermeture */
+
+  background: transparent;
+}
+
+/* Carte ouverte = A4 */
+.carte.open {
+  width: calc(var(--page) * 2);
+}
+
+/* Carte refermée pour afficher le dos */ .carte.show-back {
+  width: var(--page);
+}
+
+/* =========================
+   INTERIEUR (DOUBLE PAGE)
+   ========================= */
+.interieur {
+  display: flex;
+  gap: 0;
+}
+
+.interieur .page {
+  display: block;
+  width: var(--page);
+  height: auto;
+}
+
+/* =========================
+   COUVERTURE (VOLET)
+   ========================= */
+.couverture {
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  width: var(--page);
+  height: 100%;
+
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform var(--anim) ease;
+
+  z-index: 5;
+}
+
+.couverture img {
+  display: block;
+  width: var(--page);
+  height: auto;
+  backface-visibility: hidden;
+}
+
+/* Envers de la couverture */
+.couverture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--dos-couverture);
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+}
+
+/* Ouverture */
+.carte.open .couverture {
+  transform: rotateY(-160deg);
+}
+
+/* =========================
+   FERMETURE SANS FLASH
+   ========================= */
+.carte.closing .couverture {
+  transform: rotateY(-160deg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.carte.show-back .couverture {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* =========================
+   DOS (PAGE FINALE)
+   ========================= */
+.dos {
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  width: var(--page);
+  display: none;
+
+  z-index: 10;
+}
+
+.dos img {
+  display: block;
+  width: var(--page);
+  height: auto;
+}
+
+/* Affichage du dos uniquement à la fin */ .carte.show-back .dos {
+  display: block;
+}
+
+/* =========================
+   BOUTON "ACTIVER LA VOIX"
+   ========================= */
+.btn-son {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+
+  z-index: 50;
+
+  padding: 8px 12px;
+  border: none;
+  border-radius: 12px;
+
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn-son:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+/* Pendant la fermeture, on masque l'intérieur pour éviter de voir l'intérieur droit */ .carte.closing .interieur {
+  opacity: 0;
+}
+
+/* Quand le dos est affiché, on masque l'intérieur aussi */ .carte.show-back .interieur {
+  opacity: 0;
+}
+
